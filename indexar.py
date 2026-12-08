@@ -1,8 +1,9 @@
 from pathlib import Path
-from langchain_text_splitters import MarkdownHeaderTextSplitter
+
 from dotenv import load_dotenv
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_chroma import Chroma
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from langchain_text_splitters import MarkdownHeaderTextSplitter
 
 load_dotenv()
 
@@ -12,7 +13,7 @@ divisor = MarkdownHeaderTextSplitter(
     headers_to_split_on=[("#", "documento"), ("##", "secao")]
 )
 
-todos_pedacos=[]
+todos_pedacos = []
 
 for arquivo in Path("docs").glob("*.md"):
     texto = arquivo.read_text(encoding="utf-8")
@@ -22,7 +23,7 @@ for arquivo in Path("docs").glob("*.md"):
         todos_pedacos.append(pedaco)
     print(arquivo.name, end=" = ")
     print(len(pedacos))
-print("Total de pedaços: {}".format(len(todos_pedacos)))
+print(f"Total de pedaços: {len(todos_pedacos)}")
 print(todos_pedacos[0].metadata)
 print(todos_pedacos[0].page_content[:100])
 

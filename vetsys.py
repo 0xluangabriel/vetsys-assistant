@@ -1,12 +1,13 @@
-from dotenv import load_dotenv
-from getpass import getpass
-import httpx
 import os
+from getpass import getpass
+
+import httpx
+from dotenv import load_dotenv
 
 load_dotenv()
 VETSYS_API_URL = os.getenv("VETSYS_API_URL")
 if not VETSYS_API_URL:
-    raise RuntimeError('Sua VETSYS_API_URL não está no .env.')
+    raise RuntimeError("Sua VETSYS_API_URL não está no .env.")
 
 cliente = httpx.Client(base_url="http://localhost:8000")
 
@@ -20,18 +21,20 @@ def fazer_login(cliente, email, senha):
     if login.status_code != 200:
         raise RuntimeError("Login falhou: e-mail ou senha incorretos.")
     token = login.json()["access_token"]
-    return {"Authorization": "Bearer {}".format(token)}
+    return {"Authorization": f"Bearer {token}"}
+
 
 def ver_historico(id_animal: int):
     """Mostra o histórico de procedimentos de um animal (consultas, vacinas, exames,
     castrações e cirurgias), em ordem de data.
     Recebe o ID numérico do animal. Se só souber o nome, use buscar_animais antes."""
-    requisicao = cliente.get("/animais/{}/procedimentos".format(id_animal), headers=cabecalho)
+    requisicao = cliente.get(f"/animais/{id_animal}/procedimentos", headers=cabecalho)
     if requisicao.status_code == 404:
         return "Animal não encontrado."
     if requisicao.status_code == 403:
         return "Você não está autorizado / Não tem permissão."
     return requisicao.json()
+
 
 def buscar_animais(nome: str):
     """Busca animais da clínica pelo nome e devolve os dados de cada um, incluindo o ID.
@@ -51,16 +54,18 @@ def buscar_animais(nome: str):
         return "Nenhum animal encontrado com esse nome."
     return animais
 
+
 def ver_vacinas(id_animal: int):
     """Mostra a carteira de vacinação de um animal: as vacinas aplicadas e as datas.
     Use quando o usuário perguntar sobre vacinas de um animal específico.
     Recebe o ID numérico do animal."""
-    requisicao = cliente.get("/animais/{}/vacinas".format(id_animal), headers=cabecalho)
+    requisicao = cliente.get(f"/animais/{id_animal}/vacinas", headers=cabecalho)
     if requisicao.status_code == 404:
         return "Animal não encontrado."
     if requisicao.status_code == 403:
         return "Você não está autorizado / Não tem permissão."
     return requisicao.json()
+
 
 if __name__ == "__main__":
     while True:

@@ -4,7 +4,14 @@ from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from buscar import buscar_documentos
-from vetsys import buscar_animais, cabecalho, cliente, fazer_login, ver_historico, ver_vacinas
+from vetsys import (
+    buscar_animais,
+    cabecalho,
+    cliente,
+    fazer_login,
+    ver_historico,
+    ver_vacinas,
+)
 
 MODELO = "gemini-3.5-flash-lite"
 
@@ -68,7 +75,9 @@ if __name__ == "__main__":
         historico.append({"role": "user", "content": pergunta})
         antes = len(historico)
 
-        resultado = agente.invoke({"messages": historico}, config={"recursion_limit": 10})
+        resultado = agente.invoke(
+            {"messages": historico}, config={"recursion_limit": 10}
+        )
         historico = resultado["messages"]
 
         mostrar_ferramentas_usadas(historico[antes:])
