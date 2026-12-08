@@ -16,6 +16,7 @@ As respostas citam a fonte, o assistente diz quando não sabe, e o comportamento
 - **O agente nunca tem mais permissão do que o usuário:** o token fica fora do alcance do modelo, as ferramentas são só de leitura e quem barra o acesso é a API, não o prompt.
 - **Comportamento medido, não suposto:** 21 casos automáticos, cada um executado duas vezes. A avaliação detectou uma regressão que um teste manual não teria pegado.
 - **Respostas verificáveis:** cada trecho dos documentos chega ao modelo com a fonte, e a resposta cita o arquivo e a seção.
+- **Testes sem dependências externas:** testes com pytest e *mock* verificam a lógica das ferramentas sem a VetSys API nem o Gemini, e rodam no GitHub Actions a cada push, junto com lint e formatação (Ruff).
 
 ## Exemplo de uso
 
@@ -71,6 +72,9 @@ flowchart LR
 | Divisão dos documentos | `MarkdownHeaderTextSplitter` (LangChain) |
 | Cliente HTTP | httpx |
 | Dependências | uv |
+| Testes | pytest, `monkeypatch` (mock) |
+| Qualidade de código | Ruff (lint e formatação) |
+| Integração contínua | GitHub Actions |
 
 Os modelos são usados com versão fixa, e não com um apelido como `gemini-flash-lite-latest`. Um apelido pode passar a apontar para outro modelo sem aviso, o que mudaria as respostas e invalidaria a avaliação.
 
@@ -170,6 +174,33 @@ Cada caso tem critérios automáticos: trechos obrigatórios (`deve_conter`), fo
 - **Busca por nome:** a ferramenta traz até 100 animais da API e filtra localmente. Uma clínica maior precisaria de uma rota de busca por nome na API.
 - **Privacidade:** no nível gratuito, o Google pode usar o conteúdo enviado para melhorar seus produtos. Por isso, o projeto usa só dados fictícios. Com dados reais, seria preciso um plano pago ou um modelo local.
 
+## Testes e integração contínua
+
+O projeto tem duas formas de verificação, com papéis diferentes:
+
+| | Testes (`tests/`) | Avaliação (`avaliacao.py`) |
+| --- | --- | --- |
+| O que verifica | A lógica do código das ferramentas | O comportamento do agente com o modelo |
+| Depende de | Nada externo | VetSys API, Gemini e cota gratuita |
+| Resultado | Sempre o mesmo | Pode variar entre execuções |
+| Onde roda | A cada push, no GitHub Actions | Manualmente, após mudanças no prompt |
+
+**Testes com mock:** as ferramentas chamam a VetSys API por `cliente.get`. Nos testes, o `monkeypatch` do pytest troca essa chamada por uma versão falsa, que devolve uma resposta inventada pelo próprio teste (`RespostaFalsa`, com `status_code` e `json()`). Assim, a lógica da ferramenta roda de verdade, sem rede, sem API e sem gastar cota.
+
+| Teste | O que cobre |
+| --- | --- |
+| `test_usuario_nao_autorizado` | Um 403 da API vira a mensagem de falta de permissão |
+| `test_buscar_animais_filtra_pelo_nome` | Busca por parte do nome, sem diferenciar maiúsculas ("kia" encontra "Kiara") |
+| `test_buscar_animais_nao_encontrado` | Nenhum animal com o nome buscado gera a mensagem de "não encontrado" |
+
+O teste do filtro foi validado removendo o `.lower()` da comparação: ele falhou com o bug e passou com a correção.
+
+```bash
+uv run pytest -v
+```
+
+**Integração contínua:** o workflow `.github/workflows/testes.yml` roda a cada push e pull request, em `ubuntu-latest`: `uv sync` → `ruff check` → `ruff format --check` → `pytest`. Como o `vetsys.py` não inicia sem `VETSYS_API_URL` (fail fast), o workflow define essa variável e a `GOOGLE_API_KEY` com valores falsos. Os testes não fazem chamadas reais, e nenhuma chave verdadeira vai para o repositório.
+
 ## Como executar
 
 **Pré-requisitos:** Python 3.13 e [uv](https://docs.astral.sh/uv/); a [VetSys API](https://github.com/0xluangabriel/vetsys-api) rodando (por exemplo, com `docker compose up`), com uma conta de funcionário ou administrador; e uma chave do Gemini, criada no [Google AI Studio](https://aistudio.google.com/).
@@ -208,6 +239,8 @@ vetsys-assistant/
 ├── vetsys.py          # login e ferramentas da VetSys API
 ├── agente.py          # system prompt, criação do agente e chat no terminal
 ├── avaliacao.py       # 21 casos de avaliação automática
+├── tests/             # testes com pytest e mock da VetSys API
+├── .github/workflows/ # CI: Ruff e pytest a cada push
 ├── pyproject.toml
 ├── uv.lock
 └── .python-version    # Python 3.13
