@@ -2,6 +2,8 @@
 
 **Português** | [English](README.en.md)
 
+[![Testes](https://github.com/0xluangabriel/vetsys-assistant/actions/workflows/testes.yml/badge.svg)](https://github.com/0xluangabriel/vetsys-assistant/actions/workflows/testes.yml)
+
 Assistente de IA para uma clínica veterinária. Ele responde perguntas sobre as regras e os protocolos da clínica a partir de documentos internos (**RAG**) e consulta os dados dos animais na [VetSys API](https://github.com/0xluangabriel/vetsys-api) (**agente com ferramentas**), sempre com o token e as permissões do usuário logado.
 
 As respostas citam a fonte, o assistente diz quando não sabe, e o comportamento é medido por uma **avaliação automática com 21 casos**, que hoje passa em todos.
