@@ -36,6 +36,20 @@ def ver_historico(id_animal: int):
     return requisicao.json()
 
 
+def buscar_todos():
+    """Lista todos os animais cadastrados na clínica, sem filtro, com os dados
+    de cada um, incluindo o ID.
+    Use esta ferramenta quando o usuário pedir para ver todos os animais ou
+    perguntar quais animais tem cadastrados, sem citar nenhum nome.
+    Se o usuário citar um nome específico, use buscar_animais."""
+    requisicao = cliente.get("/animais", params={"limit": 100}, headers=cabecalho)
+    if requisicao.status_code == 403:
+        return "Você não está autorizado / Não tem permissão."
+    animais = requisicao.json()
+    if len(animais) == 0:
+        return "Nenhum animal encontrado."
+    return animais
+
 def buscar_animais(nome: str):
     """Busca animais da clínica pelo nome e devolve os dados de cada um, incluindo o ID.
     Use esta ferramenta para descobrir o ID de um animal quando o usuário citar só o nome,

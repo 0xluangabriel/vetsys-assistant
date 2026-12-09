@@ -6,6 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from buscar import buscar_documentos
 from vetsys import (
     buscar_animais,
+    buscar_todos,
     cabecalho,
     cliente,
     fazer_login,
@@ -42,7 +43,7 @@ llm = ChatGoogleGenerativeAI(model=MODELO)
 
 agente = create_agent(
     model=llm,
-    tools=[buscar_documentos, buscar_animais, ver_vacinas, ver_historico],
+    tools=[buscar_documentos, buscar_animais, buscar_todos, ver_vacinas, ver_historico],
     system_prompt=INSTRUCOES,
 )
 
